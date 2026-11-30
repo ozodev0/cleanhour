@@ -1,0 +1,361 @@
+{
+  "title": "CleanHour – Türkiye saatlik karbon yoğunluğu",
+  "unit": "gCO2/kWh",
+  "generated_at": "2026-11-30T23:57:37+03:00",
+  "period": {
+    "start": "2026-10-02",
+    "end": "2026-10-31",
+    "hours": 720
+  },
+  "mean_ci_30d": 359.4,
+  "peak_minus_solar": {
+    "peak_window": "17-22",
+    "solar_window": "10-15",
+    "peak_mean": 377.4,
+    "solar_mean": 299.2,
+    "diff": 78.3
+  },
+  "profile": [
+    {
+      "hour": 0,
+      "mean": 381.4,
+      "min": 262.1,
+      "max": 454.9
+    },
+    {
+      "hour": 1,
+      "mean": 386.6,
+      "min": 267.4,
+      "max": 463.4
+    },
+    {
+      "hour": 2,
+      "mean": 392.0,
+      "min": 268.3,
+      "max": 469.3
+    },
+    {
+      "hour": 3,
+      "mean": 393.0,
+      "min": 262.9,
+      "max": 472.7
+    },
+    {
+      "hour": 4,
+      "mean": 395.9,
+      "min": 265.5,
+      "max": 480.1
+    },
+    {
+      "hour": 5,
+      "mean": 397.4,
+      "min": 275.5,
+      "max": 481.3
+    },
+    {
+      "hour": 6,
+      "mean": 399.1,
+      "min": 287.2,
+      "max": 481.1
+    },
+    {
+      "hour": 7,
+      "mean": 384.8,
+      "min": 279.5,
+      "max": 456.1
+    },
+    {
+      "hour": 8,
+      "mean": 345.4,
+      "min": 248.6,
+      "max": 403.9
+    },
+    {
+      "hour": 9,
+      "mean": 319.1,
+      "min": 229.7,
+      "max": 377.4
+    },
+    {
+      "hour": 10,
+      "mean": 300.9,
+      "min": 223.4,
+      "max": 359.5
+    },
+    {
+      "hour": 11,
+      "mean": 294.0,
+      "min": 225.3,
+      "max": 351.8
+    },
+    {
+      "hour": 12,
+      "mean": 295.3,
+      "min": 226.4,
+      "max": 351.7
+    },
+    {
+      "hour": 13,
+      "mean": 298.3,
+      "min": 226.6,
+      "max": 364.5
+    },
+    {
+      "hour": 14,
+      "mean": 307.5,
+      "min": 231.8,
+      "max": 368.8
+    },
+    {
+      "hour": 15,
+      "mean": 325.4,
+      "min": 238.2,
+      "max": 384.9
+    },
+    {
+      "hour": 16,
+      "mean": 349.7,
+      "min": 248.0,
+      "max": 404.3
+    },
+    {
+      "hour": 17,
+      "mean": 372.4,
+      "min": 268.4,
+      "max": 428.8
+    },
+    {
+      "hour": 18,
+      "mean": 374.3,
+      "min": 293.1,
+      "max": 426.8
+    },
+    {
+      "hour": 19,
+      "mean": 375.4,
+      "min": 290.3,
+      "max": 431.1
+    },
+    {
+      "hour": 20,
+      "mean": 380.5,
+      "min": 292.2,
+      "max": 439.6
+    },
+    {
+      "hour": 21,
+      "mean": 384.7,
+      "min": 284.5,
+      "max": 444.6
+    },
+    {
+      "hour": 22,
+      "mean": 387.2,
+      "min": 285.1,
+      "max": 449.4
+    },
+    {
+      "hour": 23,
+      "mean": 385.4,
+      "min": 270.9,
+      "max": 452.3
+    }
+  ],
+  "mix_share_pct": {
+    "kömür": 33.84,
+    "doğalgaz": 12.01,
+    "güneş": 10.9,
+    "rüzgar": 10.51,
+    "hidro": 26.5,
+    "jeotermal": 3.2,
+    "biyokütle": 2.49,
+    "diğer": 0.54
+  },
+  "other_columns": [
+    "fueloil",
+    "naphta",
+    "wasteheat",
+    "ul_diger"
+  ],
+  "emission_factors": {
+    "kömür": 820,
+    "doğalgaz": 490,
+    "güneş": 45,
+    "rüzgar": 11,
+    "hidro": 24,
+    "jeotermal": 38,
+    "biyokütle": 230
+  },
+  "source": "EPİAŞ Şeffaflık Platformu (rt-gen + YEKDEM lisanssız üretim); emisyon faktörleri: IPCC AR5",
+  "summer": {
+    "period": {
+      "start": "2026-07-01",
+      "end": "2026-07-30",
+      "hours": 720
+    },
+    "mean_ci_30d": 333.9,
+    "peak_minus_solar": {
+      "peak_window": "17-22",
+      "solar_window": "10-15",
+      "peak_mean": 337.5,
+      "solar_mean": 265.1,
+      "diff": 72.5
+    },
+    "profile": [
+      {
+        "hour": 0,
+        "mean": 371.4,
+        "min": 328.5,
+        "max": 403.5
+      },
+      {
+        "hour": 1,
+        "mean": 385.3,
+        "min": 338.5,
+        "max": 421.2
+      },
+      {
+        "hour": 2,
+        "mean": 397.3,
+        "min": 348.4,
+        "max": 436.5
+      },
+      {
+        "hour": 3,
+        "mean": 401.1,
+        "min": 340.1,
+        "max": 444.5
+      },
+      {
+        "hour": 4,
+        "mean": 404.1,
+        "min": 336.6,
+        "max": 449.4
+      },
+      {
+        "hour": 5,
+        "mean": 406.9,
+        "min": 338.0,
+        "max": 455.4
+      },
+      {
+        "hour": 6,
+        "mean": 394.7,
+        "min": 319.6,
+        "max": 450.3
+      },
+      {
+        "hour": 7,
+        "mean": 351.7,
+        "min": 285.1,
+        "max": 401.6
+      },
+      {
+        "hour": 8,
+        "mean": 315.2,
+        "min": 266.9,
+        "max": 356.4
+      },
+      {
+        "hour": 9,
+        "mean": 293.2,
+        "min": 243.2,
+        "max": 331.6
+      },
+      {
+        "hour": 10,
+        "mean": 272.2,
+        "min": 220.2,
+        "max": 319.3
+      },
+      {
+        "hour": 11,
+        "mean": 265.5,
+        "min": 213.2,
+        "max": 311.6
+      },
+      {
+        "hour": 12,
+        "mean": 259.9,
+        "min": 213.4,
+        "max": 303.2
+      },
+      {
+        "hour": 13,
+        "mean": 259.8,
+        "min": 210.5,
+        "max": 304.4
+      },
+      {
+        "hour": 14,
+        "mean": 268.0,
+        "min": 209.2,
+        "max": 314.1
+      },
+      {
+        "hour": 15,
+        "mean": 274.4,
+        "min": 215.9,
+        "max": 320.3
+      },
+      {
+        "hour": 16,
+        "mean": 286.8,
+        "min": 226.1,
+        "max": 329.7
+      },
+      {
+        "hour": 17,
+        "mean": 307.8,
+        "min": 249.7,
+        "max": 345.7
+      },
+      {
+        "hour": 18,
+        "mean": 334.5,
+        "min": 282.2,
+        "max": 382.0
+      },
+      {
+        "hour": 19,
+        "mean": 349.2,
+        "min": 299.6,
+        "max": 393.4
+      },
+      {
+        "hour": 20,
+        "mean": 347.5,
+        "min": 307.2,
+        "max": 386.4
+      },
+      {
+        "hour": 21,
+        "mean": 348.7,
+        "min": 306.7,
+        "max": 392.6
+      },
+      {
+        "hour": 22,
+        "mean": 356.2,
+        "min": 314.8,
+        "max": 402.1
+      },
+      {
+        "hour": 23,
+        "mean": 361.3,
+        "min": 318.5,
+        "max": 403.2
+      }
+    ],
+    "mix_share_pct": {
+      "kömür": 31.51,
+      "doğalgaz": 10.19,
+      "güneş": 15.6,
+      "rüzgar": 11.65,
+      "hidro": 26.41,
+      "jeotermal": 2.27,
+      "biyokütle": 1.97,
+      "diğer": 0.4
+    }
+  }
+}

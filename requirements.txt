@@ -1,0 +1,3 @@
+eptr2[allextras]>=1.4
+pandas>=2.0
+python-dotenv>=1.0
