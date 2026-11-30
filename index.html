@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CleanHour</title>
-<meta name="description" content="Türkiye elektrik şebekesinin saatlik karbon yoğunluğu ve üç zamanlı tarife bantları.">
+<meta name="description" content="Hourly carbon intensity of Türkiye's electricity grid with the three-time residential tariff periods.">
 <style>
 :root {
   color-scheme: light;
@@ -66,53 +66,55 @@ footer { margin-top: 28px; color: var(--text-3); font-size: 13px; }
 <body>
 <main>
   <h1>CleanHour</h1>
-  <p class="sub">Türkiye elektrik şebekesinin saatlik karbon yoğunluğu — <span id="period">yükleniyor…</span></p>
+  <p class="sub">Hourly carbon intensity of Türkiye's electricity grid — <span id="period">loading…</span> · <a href="tr.html">Türkçe</a></p>
+  <p class="sub" id="summer" style="margin-top:-16px"></p>
 
   <div class="stats">
-    <div class="stat"><div class="k">30 günlük ortalama</div><div class="v" id="s-mean">–</div></div>
-    <div class="stat"><div class="k">17–22 ortalaması</div><div class="v" id="s-peak">–</div></div>
-    <div class="stat"><div class="k">10–15 ortalaması</div><div class="v" id="s-solar">–</div></div>
-    <div class="stat"><div class="k">Fark (17–22 − 10–15)</div><div class="v" id="s-diff">–</div></div>
+    <div class="stat"><div class="k">30-day average</div><div class="v" id="s-mean">–</div></div>
+    <div class="stat"><div class="k">Evening peak 17–22</div><div class="v" id="s-peak">–</div></div>
+    <div class="stat"><div class="k">Midday 10–15</div><div class="v" id="s-solar">–</div></div>
+    <div class="stat"><div class="k">Difference (17–22 − 10–15)</div><div class="v" id="s-diff">–</div></div>
   </div>
 
   <section class="card">
-    <h2>Ortalama günlük profil (gCO₂/kWh)</h2>
-    <p>Çizgi: saat bazında 30 günlük ortalama · bant: aynı saatte görülen en düşük–en yüksek değer · arka plan: üç zamanlı tarife</p>
+    <h2>Average daily profile (gCO₂/kWh)</h2>
+    <p>Line: 30-day average for each hour · band: lowest–highest value seen at that hour · background: three-time residential tariff (EPDK, Apr 2026, taxes incl.)</p>
     <div class="legend">
-      <span><i style="background:var(--series);height:3px;vertical-align:3px"></i>Ortalama CI</span>
-      <span><i style="background:var(--band)"></i>Min–maks bandı</span>
-      <span><i style="background:var(--t-night);outline:1px solid var(--border)"></i>Gece 22–06 · 3,26 TL/kWh</span>
-      <span><i style="background:var(--t-day);outline:1px solid var(--border)"></i>Gündüz 06–17 · 4,92 TL/kWh</span>
-      <span><i style="background:var(--t-peak);outline:1px solid var(--border)"></i>Puant 17–22 · 7,00 TL/kWh</span>
+      <span><i style="background:var(--series);height:3px;vertical-align:3px"></i>Average CI</span>
+      <span><i style="background:var(--band)"></i>Min–max band</span>
+      <span><i style="background:var(--t-night);outline:1px solid var(--border)"></i>Night 22–06 · 3.26 TL/kWh</span>
+      <span><i style="background:var(--t-day);outline:1px solid var(--border)"></i>Day 06–17 · 4.92 TL/kWh</span>
+      <span><i style="background:var(--t-peak);outline:1px solid var(--border)"></i>Peak 17–22 · 7.00 TL/kWh</span>
     </div>
-    <div class="chart" id="chart"><div class="err">Grafik yükleniyor…</div></div>
+    <div class="chart" id="chart"><div class="err">Loading chart…</div></div>
     <details>
-      <summary>Tablo görünümü</summary>
-      <table id="tbl"><thead><tr><th>Saat</th><th>Ort.</th><th>Min</th><th>Maks</th><th>Tarife</th></tr></thead><tbody></tbody></table>
+      <summary>Table view</summary>
+      <table id="tbl"><thead><tr><th>Hour</th><th>Avg</th><th>Min</th><th>Max</th><th>Tariff</th></tr></thead><tbody></tbody></table>
     </details>
   </section>
 
-  <footer>Veri: EPİAŞ Şeffaflık Platformu (lisanslı gerçek zamanlı üretim + YEKDEM lisanssız üretim); emisyon faktörleri: IPCC AR5. Hesaplama: Oğuzhan Işık · <a href="https://github.com/ozodev0/cleanhour">kaynak kod</a></footer>
+  <footer>Data: EPİAŞ Transparency Platform (real-time generation of licensed plants + YEKDEM license-exempt generation); life-cycle emission factors: IPCC AR5. Calculation: Oğuzhan Işık · prototype for the CECECO Clean Energy Hackathon 2027 · <a href="https://github.com/ozodev0/cleanhour">source code</a></footer>
 </main>
 
 <script>
 const TARIFF = [
-  { name: "Gece",   from: 22, to: 30, price: "3,26 TL", v: "--t-night" }, // 22–06 (sarmalı)
-  { name: "Gündüz", from: 6,  to: 17, price: "4,92 TL", v: "--t-day" },
-  { name: "Puant",  from: 17, to: 22, price: "7,00 TL", v: "--t-peak" },
+  { name: "Night", from: 22, to: 30, price: "3.26 TL", v: "--t-night" }, // 22–06 (wraps)
+  { name: "Day",   from: 6,  to: 17, price: "4.92 TL", v: "--t-day" },
+  { name: "Peak",  from: 17, to: 22, price: "7.00 TL", v: "--t-peak" },
 ];
 const tariffOf = h => h >= 17 && h < 22 ? TARIFF[2] : h >= 6 && h < 17 ? TARIFF[1] : TARIFF[0];
-const fmt = n => n.toLocaleString("tr-TR", { maximumFractionDigits: 0 });
+const fmt = n => n.toLocaleString("en-US", { maximumFractionDigits: 0 });
 const $ = id => document.getElementById(id);
 
 fetch("data.json", { cache: "no-store" })
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(render)
-  .catch(() => { $("chart").innerHTML = '<div class="err">data.json bulunamadı. Önce <code>python fetch.py</code> çalıştırın.</div>'; $("period").textContent = "veri yok"; });
+  .catch(() => { $("chart").innerHTML = '<div class="err">data.json not found. Run <code>python fetch.py</code> first.</div>'; $("period").textContent = "no data"; });
 
 function render(d) {
   const p = d.peak_minus_solar;
-  $("period").textContent = `${d.period.start} – ${d.period.end} (${d.period.hours} saat)`;
+  $("period").textContent = `${d.period.start} – ${d.period.end} (${d.period.hours} hours)`;
+  if (d.summer) { const q = d.summer.peak_minus_solar; $("summer").textContent = `Summer comparison (${d.summer.period.start} – ${d.summer.period.end}): average ${fmt(d.summer.mean_ci_30d)} g/kWh, evening ${fmt(q.peak_mean)}, midday ${fmt(q.solar_mean)}, difference +${fmt(q.diff)} g/kWh.`; }
   $("s-mean").innerHTML  = `${fmt(d.mean_ci_30d)} <small>g/kWh</small>`;
   $("s-peak").innerHTML  = `${fmt(p.peak_mean)} <small>g/kWh</small>`;
   $("s-solar").innerHTML = `${fmt(p.solar_mean)} <small>g/kWh</small>`;
@@ -131,7 +133,7 @@ function render(d) {
   const xc = h => x(h + 0.5);                    // aralık ortası
   const y = v => m.t + ih - ((v - y0) / (y1 - y0)) * ih;
 
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saatlik ortalama karbon yoğunluğu profili">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average hourly carbon intensity profile">`;
   // tarife arka planı + üst etiketler
   const seg = (a, b, t) => {
     s += `<rect x="${x(a)}" y="${m.t}" width="${x(b) - x(a)}" height="${ih}" fill="var(${t.v})"/>`;
@@ -176,7 +178,7 @@ function render(d) {
     xh.setAttribute("x1", xc(h)); xh.setAttribute("x2", xc(h)); xh.setAttribute("opacity", 1);
     dot.setAttribute("cx", xc(h)); dot.setAttribute("cy", y(r.mean)); dot.setAttribute("opacity", 1);
     const t = tariffOf(h);
-    tip.innerHTML = `<div class="m">${String(h).padStart(2,"0")}:00–${String(h+1).padStart(2,"0")}:00 · ${t.name} (${t.price})</div><b>${fmt(r.mean)} g/kWh</b><div class="m">min ${fmt(r.min)} · maks ${fmt(r.max)}</div>`;
+    tip.innerHTML = `<div class="m">${String(h).padStart(2,"0")}:00–${String(h+1).padStart(2,"0")}:00 · ${t.name} (${t.price})</div><b>${fmt(r.mean)} g/kWh</b><div class="m">min ${fmt(r.min)} · max ${fmt(r.max)}</div>`;
     const box = $("chart").getBoundingClientRect(), sc = box.width / W;
     let left = xc(h) * sc + 12; if (left + 190 > box.width) left = xc(h) * sc - 200;
     tip.style.left = left + "px"; tip.style.top = (y(r.mean) * sc - 30) + "px"; tip.style.opacity = 1;

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CleanHour</title>
+<meta name="description" content="Türkiye elektrik şebekesinin saatlik karbon yoğunluğu ve üç zamanlı tarife bantları.">
+<style>
+:root {
+  color-scheme: light;
+  --surface: #fcfcfb; --card: #ffffff; --border: #e4e3df;
+  --text-1: #0b0b0b; --text-2: #52514e; --text-3: #7a7974;
+  --grid: #ebeae6; --series: #2a78d6; --band: rgba(42,120,214,.16);
+  --t-night: #f3f2ef; --t-day: #e6e5e0; --t-peak: #d3d1ca;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --surface: #1a1a19; --card: #222220; --border: #3a3936;
+    --text-1: #f0efec; --text-2: #c3c2b7; --text-3: #94938b;
+    --grid: #2f2e2b; --series: #3987e5; --band: rgba(57,135,229,.22);
+    --t-night: #222220; --t-day: #2c2b29; --t-peak: #3a3936;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1a1a19; --card: #222220; --border: #3a3936;
+  --text-1: #f0efec; --text-2: #c3c2b7; --text-3: #94938b;
+  --grid: #2f2e2b; --series: #3987e5; --band: rgba(57,135,229,.22);
+  --t-night: #222220; --t-day: #2c2b29; --t-peak: #3a3936;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--text-1);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 32px 16px 48px; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.01em; }
+.sub { color: var(--text-2); margin: 0 0 24px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.stat .k { color: var(--text-2); font-size: 13px; }
+.stat .v { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.stat .v small { font-size: 13px; font-weight: 400; color: var(--text-3); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.card h2 { font-size: 16px; margin: 0 0 2px; }
+.card p { margin: 0 0 8px; color: var(--text-2); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-2); margin: 4px 0 8px; }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+.chart { position: relative; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--text-3); font-size: 11px; font-variant-numeric: tabular-nums; }
+svg .tlabel { fill: var(--text-2); font-size: 11px; }
+.tip { position: absolute; pointer-events: none; background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+  white-space: nowrap; opacity: 0; transition: opacity .1s; }
+.tip b { font-size: 14px; }
+.tip .m { color: var(--text-2); }
+details { margin-top: 12px; font-size: 13px; }
+summary { cursor: pointer; color: var(--text-2); }
+table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; width: 100%; max-width: 480px; }
+th, td { text-align: right; padding: 3px 10px; border-bottom: 1px solid var(--border); }
+th:first-child, td:first-child { text-align: left; }
+.err { color: var(--text-2); padding: 40px 0; text-align: center; }
+footer { margin-top: 28px; color: var(--text-3); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CleanHour</h1>
+  <p class="sub">Türkiye elektrik şebekesinin saatlik karbon yoğunluğu — <span id="period">yükleniyor…</span> · <a href="index.html">English</a></p>
+
+  <div class="stats">
+    <div class="stat"><div class="k">30 günlük ortalama</div><div class="v" id="s-mean">–</div></div>
+    <div class="stat"><div class="k">17–22 ortalaması</div><div class="v" id="s-peak">–</div></div>
+    <div class="stat"><div class="k">10–15 ortalaması</div><div class="v" id="s-solar">–</div></div>
+    <div class="stat"><div class="k">Fark (17–22 − 10–15)</div><div class="v" id="s-diff">–</div></div>
+  </div>
+
+  <section class="card">
+    <h2>Ortalama günlük profil (gCO₂/kWh)</h2>
+    <p>Çizgi: saat bazında 30 günlük ortalama · bant: aynı saatte görülen en düşük–en yüksek değer · arka plan: üç zamanlı tarife</p>
+    <div class="legend">
+      <span><i style="background:var(--series);height:3px;vertical-align:3px"></i>Ortalama CI</span>
+      <span><i style="background:var(--band)"></i>Min–maks bandı</span>
+      <span><i style="background:var(--t-night);outline:1px solid var(--border)"></i>Gece 22–06 · 3,26 TL/kWh</span>
+      <span><i style="background:var(--t-day);outline:1px solid var(--border)"></i>Gündüz 06–17 · 4,92 TL/kWh</span>
+      <span><i style="background:var(--t-peak);outline:1px solid var(--border)"></i>Puant 17–22 · 7,00 TL/kWh</span>
+    </div>
+    <div class="chart" id="chart"><div class="err">Grafik yükleniyor…</div></div>
+    <details>
+      <summary>Tablo görünümü</summary>
+      <table id="tbl"><thead><tr><th>Saat</th><th>Ort.</th><th>Min</th><th>Maks</th><th>Tarife</th></tr></thead><tbody></tbody></table>
+    </details>
+  </section>
+
+  <footer>Veri: EPİAŞ Şeffaflık Platformu (lisanslı gerçek zamanlı üretim + YEKDEM lisanssız üretim); emisyon faktörleri: IPCC AR5. Hesaplama: Oğuzhan Işık · <a href="https://github.com/ozodev0/cleanhour">kaynak kod</a></footer>
+</main>
+
+<script>
+const TARIFF = [
+  { name: "Gece",   from: 22, to: 30, price: "3,26 TL", v: "--t-night" }, // 22–06 (sarmalı)
+  { name: "Gündüz", from: 6,  to: 17, price: "4,92 TL", v: "--t-day" },
+  { name: "Puant",  from: 17, to: 22, price: "7,00 TL", v: "--t-peak" },
+];
+const tariffOf = h => h >= 17 && h < 22 ? TARIFF[2] : h >= 6 && h < 17 ? TARIFF[1] : TARIFF[0];
+const fmt = n => n.toLocaleString("tr-TR", { maximumFractionDigits: 0 });
+const $ = id => document.getElementById(id);
+
+fetch("data.json", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(render)
+  .catch(() => { $("chart").innerHTML = '<div class="err">data.json bulunamadı. Önce <code>python fetch.py</code> çalıştırın.</div>'; $("period").textContent = "veri yok"; });
+
+function render(d) {
+  const p = d.peak_minus_solar;
+  $("period").textContent = `${d.period.start} – ${d.period.end} (${d.period.hours} saat)`;
+  $("s-mean").innerHTML  = `${fmt(d.mean_ci_30d)} <small>g/kWh</small>`;
+  $("s-peak").innerHTML  = `${fmt(p.peak_mean)} <small>g/kWh</small>`;
+  $("s-solar").innerHTML = `${fmt(p.solar_mean)} <small>g/kWh</small>`;
+  $("s-diff").innerHTML  = `${p.diff > 0 ? "+" : ""}${fmt(p.diff)} <small>g/kWh</small>`;
+
+  const rows = d.profile.filter(x => x.mean != null);
+  $("tbl").querySelector("tbody").innerHTML = rows.map(x =>
+    `<tr><td>${String(x.hour).padStart(2,"0")}:00</td><td>${fmt(x.mean)}</td><td>${fmt(x.min)}</td><td>${fmt(x.max)}</td><td>${tariffOf(x.hour).name}</td></tr>`).join("");
+
+  const W = 860, H = 340, m = { t: 26, r: 12, b: 30, l: 44 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const lo = Math.min(...rows.map(x => x.min)), hi = Math.max(...rows.map(x => x.max));
+  const step = niceStep((hi - lo) / 5);
+  const y0 = Math.floor(lo / step) * step - step, y1 = Math.ceil(hi / step) * step;
+  const x = h => m.l + (h / 24) * iw;           // saat h, [h, h+1) aralığının başı
+  const xc = h => x(h + 0.5);                    // aralık ortası
+  const y = v => m.t + ih - ((v - y0) / (y1 - y0)) * ih;
+
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saatlik ortalama karbon yoğunluğu profili">`;
+  // tarife arka planı + üst etiketler
+  const seg = (a, b, t) => {
+    s += `<rect x="${x(a)}" y="${m.t}" width="${x(b) - x(a)}" height="${ih}" fill="var(${t.v})"/>`;
+  };
+  seg(0, 6, TARIFF[0]); seg(22, 24, TARIFF[0]); seg(6, 17, TARIFF[1]); seg(17, 22, TARIFF[2]);
+  [[0,6,TARIFF[0]],[6,17,TARIFF[1]],[17,22,TARIFF[2]],[22,24,TARIFF[0]]].forEach(([a,b,t]) => {
+    const label = b - a >= 4 ? `${t.name} · ${t.price}` : t.name;
+    s += `<text class="tlabel" x="${(x(a)+x(b))/2}" y="${m.t - 9}" text-anchor="middle">${label}</text>`;
+  });
+  // ızgara + y ekseni
+  for (let v = y0; v <= y1 + 1e-9; v += step) {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
+    s += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  }
+  // x ekseni
+  for (let h = 0; h <= 24; h += 3) s += `<text x="${x(h)}" y="${H - 10}" text-anchor="middle">${String(h % 24).padStart(2,"0")}:00</text>`;
+  // min–maks bandı
+  const band = rows.map(r => `${xc(r.hour)},${y(r.max)}`).concat(rows.slice().reverse().map(r => `${xc(r.hour)},${y(r.min)}`));
+  s += `<polygon points="${band.join(" ")}" fill="var(--band)"/>`;
+  // ortalama çizgisi
+  s += `<polyline points="${rows.map(r => `${xc(r.hour)},${y(r.mean)}`).join(" ")}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // seçili direkt etiketler: en düşük ve en yüksek ortalama
+  const mn = rows.reduce((a, b) => b.mean < a.mean ? b : a), mx = rows.reduce((a, b) => b.mean > a.mean ? b : a);
+  [[mn, 16], [mx, -10]].forEach(([r, dy]) => {
+    s += `<circle cx="${xc(r.hour)}" cy="${y(r.mean)}" r="4" fill="var(--series)" stroke="var(--card)" stroke-width="2"/>`;
+    s += `<text class="tlabel" x="${xc(r.hour)}" y="${y(r.mean) + dy}" text-anchor="middle">${fmt(r.mean)}</text>`;
+  });
+  // hover katmanı
+  s += `<line id="xh" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-3)" stroke-dasharray="3 3" opacity="0"/>`;
+  s += `<circle id="dot" r="5" fill="var(--series)" stroke="var(--card)" stroke-width="2" opacity="0"/>`;
+  s += `<rect id="hit" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
+  s += `</svg><div class="tip" id="tip"></div>`;
+  $("chart").innerHTML = s;
+
+  const svg = $("chart").querySelector("svg"), tip = $("tip"), xh = $("xh"), dot = $("dot");
+  const byHour = Object.fromEntries(rows.map(r => [r.hour, r]));
+  const move = e => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const h = Math.max(0, Math.min(23, Math.floor(((loc.x - m.l) / iw) * 24)));
+    const r = byHour[h]; if (!r) return;
+    xh.setAttribute("x1", xc(h)); xh.setAttribute("x2", xc(h)); xh.setAttribute("opacity", 1);
+    dot.setAttribute("cx", xc(h)); dot.setAttribute("cy", y(r.mean)); dot.setAttribute("opacity", 1);
+    const t = tariffOf(h);
+    tip.innerHTML = `<div class="m">${String(h).padStart(2,"0")}:00–${String(h+1).padStart(2,"0")}:00 · ${t.name} (${t.price})</div><b>${fmt(r.mean)} g/kWh</b><div class="m">min ${fmt(r.min)} · maks ${fmt(r.max)}</div>`;
+    const box = $("chart").getBoundingClientRect(), sc = box.width / W;
+    let left = xc(h) * sc + 12; if (left + 190 > box.width) left = xc(h) * sc - 200;
+    tip.style.left = left + "px"; tip.style.top = (y(r.mean) * sc - 30) + "px"; tip.style.opacity = 1;
+  };
+  const hide = () => { tip.style.opacity = 0; xh.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); };
+  $("hit").addEventListener("pointermove", move);
+  $("hit").addEventListener("pointerleave", hide);
+}
+
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+</script>
+</body>
+</html>
